@@ -3,10 +3,9 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useCart } from '@/context/CartContext';
-import { ShoppingCart, Plus, Minus, Package, Truck, Building, Check, Droplets } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Package, Truck, Building, Check } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { buildBulkOrderRequestMessage, buildWhatsAppUrl } from '@/lib/whatsappTemplates';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { PRIMARY_DELIVERY_PINCODE } from '@/lib/delivery';
 
 interface Product {
@@ -51,7 +50,13 @@ function ProductImageCarousel({ images, name }: { images: string[]; name: string
       >
         {images.map((img, idx) => (
           <div key={idx} className="w-full h-full flex-shrink-0 snap-center flex items-center justify-center">
-            <img src={img} alt={`${name} - Pic ${idx + 1}`} className="w-full h-full object-contain" />
+            <img
+              src={img}
+              alt={`${name} - Pic ${idx + 1}`}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-contain"
+            />
           </div>
         ))}
       </div>
@@ -70,48 +75,50 @@ function ProductImageCarousel({ images, name }: { images: string[]; name: string
   );
 }
 
-function ProductCardSkeleton() {
-  return (
-    <div className="bg-[#2d2d2d] rounded-3xl p-6 border border-white/5 animate-pulse">
-      <div className="aspect-square rounded-2xl bg-[#1a1a1a] mb-6" />
-      <div className="h-5 bg-[#1a1a1a] rounded-lg w-2/3 mb-2" />
-      <div className="h-4 bg-[#1a1a1a] rounded-lg w-1/3 mb-4" />
-      <div className="flex items-center justify-between">
-        <div className="h-7 bg-[#1a1a1a] rounded-lg w-16" />
-        <div className="h-10 bg-[#1a1a1a] rounded-xl w-20" />
-      </div>
-    </div>
-  );
-}
-
 export default function MarketplacePage() {
   const { addToCart, items, updateQuantity } = useCart();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [products, setProducts] = useState<Product[]>(fallbackProducts);
 
-  // Fetch products from Firestore
+  // Render the complete local catalog immediately, then refresh prices and
+  // product details from Firestore after the browser has painted the page.
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchProducts() {
       try {
-        // Load Firebase inside the fallback boundary. A missing or invalid
-        // deployment configuration must not prevent the marketplace from loading.
-        const { db } = await import('@/lib/firebase');
+        const [{ db }, { collection, getDocs, orderBy, query }] = await Promise.all([
+          import('@/lib/firebase'),
+          import('firebase/firestore'),
+        ]);
         const q = query(collection(db, 'products'), orderBy('sortOrder'));
         const snapshot = await getDocs(q);
         const prods: Product[] = snapshot.docs.map((d) => ({
           id: d.id,
           ...d.data(),
         })) as Product[];
-        const filtered = prods.length > 0 ? prods : fallbackProducts;
-        setProducts(filtered);
+        if (!cancelled && prods.length > 0) {
+          setProducts(prods);
+        }
       } catch {
-        // Firestore unavailable — use fallback
-        setProducts(fallbackProducts);
-      } finally {
-        setLoadingProducts(false);
+        // The local catalog is already visible when Firestore is unavailable.
       }
     }
-    fetchProducts();
+
+    const startFetch = () => void fetchProducts();
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(startFetch, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timeoutId = globalThis.setTimeout(startFetch, 200);
+    return () => {
+      cancelled = true;
+      globalThis.clearTimeout(timeoutId);
+    };
   }, []);
 
   const getItemQuantity = (id: string) => {
@@ -143,9 +150,7 @@ export default function MarketplacePage() {
 
             {/* Products Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {loadingProducts ? (
-                Array.from({ length: 7 }).map((_, i) => <ProductCardSkeleton key={i} />)
-              ) : products.map((product) => {
+              {products.map((product) => {
                 const quantity = getItemQuantity(product.id);
 
                 return (
@@ -158,6 +163,8 @@ export default function MarketplacePage() {
                         <img
                           src={product.images[0]}
                           alt={product.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
                         />
                       )}
@@ -212,7 +219,7 @@ export default function MarketplacePage() {
         </section>
 
         {/* Bulk Orders Section */}
-        <section id="bulk" className="px-6 md:px-10 lg:px-20 py-24 bg-[#121212]">
+        <section id="bulk" className="px-6 md:px-10 lg:px-20 py-24 bg-[#121212] [content-visibility:auto] [contain-intrinsic-size:auto_800px]">
           <div className="max-w-[1400px] mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -306,7 +313,7 @@ export default function MarketplacePage() {
         </section>
 
         {/* Corporate Section */}
-        <section id="corporate" className="px-6 md:px-10 lg:px-20 py-24 bg-[#1a1a1a]">
+        <section id="corporate" className="px-6 md:px-10 lg:px-20 py-24 bg-[#1a1a1a] [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
           <div className="max-w-[1400px] mx-auto text-center">
             <span className="text-[#00C853] text-xs font-bold uppercase tracking-[0.2em] mb-4 block">B2B Solutions</span>
             <h2 className="text-white text-4xl md:text-5xl font-bold tracking-tight mb-6">Corporate Supply</h2>
