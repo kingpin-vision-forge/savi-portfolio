@@ -9,6 +9,7 @@ import { useCart } from '@/context/CartContext';
 const navItems = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
+  { label: 'Vijayapura', href: '/explore-vijayapura' },
   { label: 'Quality', href: '/quality' },
   { label: 'Music', href: '/music' },
   { label: 'Gallery', href: '#gallery' },
@@ -97,7 +98,7 @@ export default function Header() {
         </div>
 
         {/* Div 2: Navigation Buttons */}
-        <nav className="hidden md:flex">
+        <nav className="hidden xl:flex">
           <div className="flex items-center gap-8 rounded-3xl bg-white/5 px-8 py-3 backdrop-blur-md border border-white/10 shadow-lg">
             {navItems.map((item) => {
               const isPageLink = !item.href.startsWith('#');
@@ -148,7 +149,7 @@ export default function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden flex size-10 items-center justify-center rounded-full hover:bg-white/10 text-white transition-colors"
+            className="xl:hidden flex size-10 items-center justify-center rounded-full hover:bg-white/10 text-white transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -157,7 +158,7 @@ export default function Header() {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`md:hidden absolute top-full left-0 right-0 bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/10 overflow-hidden transition-all duration-500 ${isMenuOpen ? 'max-h-[400px] py-6' : 'max-h-0 py-0'}`}>
+      <div className={`xl:hidden absolute top-full left-0 right-0 bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/10 overflow-hidden transition-all duration-500 ${isMenuOpen ? 'max-h-[520px] py-6' : 'max-h-0 py-0'}`}>
         <nav className="flex flex-col gap-2 px-6">
           {navItems.map((item, index) => {
             const isPageLink = !item.href.startsWith('#');
