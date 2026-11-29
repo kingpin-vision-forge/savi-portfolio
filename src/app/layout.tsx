@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
@@ -8,12 +7,6 @@ import AppLoadingWrapper from "@/components/AppLoadingWrapper";
 import PageTransitionProvider from "@/components/PageTransitionProvider";
 import { MusicPlayerProvider } from "@/context/MusicPlayerContext";
 import GlobalMusicPlayer from "@/components/GlobalMusicPlayer";
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.saviwaters.com"),
@@ -55,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${manrope.variable} font-sans antialiased bg-[#0a0a0a] text-[#f5f5f5] overflow-x-hidden`}>
+      <body className="font-sans antialiased bg-[#0a0a0a] text-[#f5f5f5] overflow-x-hidden">
         <GlobalBackground />
         <MusicPlayerProvider>
           <CartProvider>
