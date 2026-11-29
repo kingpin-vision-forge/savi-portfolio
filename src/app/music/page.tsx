@@ -1,6 +1,9 @@
 'use client';
 
 import { useMemo, useRef } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { eras, moods, getYouTubeTrackUrl, mainTracks } from '@/lib/musicData';
@@ -198,7 +201,8 @@ export default function MusicPage() {
                 <section className="w-full max-w-[1200px] px-4 md:px-8 pb-32">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-1">
-                            <div className="glass-panel rounded-3xl p-8 sticky top-28">
+                            <div className="lg:sticky lg:top-28">
+                            <div className="glass-panel rounded-3xl p-8">
                                 {currentTrack ? (
                                     <>
                                         <div className="relative aspect-square rounded-2xl overflow-hidden mb-6 shadow-2xl">
@@ -351,6 +355,28 @@ export default function MusicPage() {
                                         </p>
                                     </div>
                                 )}
+                            </div>
+                            <Link
+                                href="/explore-vijayapura"
+                                className="group mt-4 flex items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-3 transition-colors hover:border-[#00C853]/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C853]"
+                            >
+                                <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl">
+                                    <Image src="/images/vijayapura/2-0.jpg" alt="" fill sizes="80px" className="object-cover" />
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block font-semibold text-white">Explore Vijayapura</span>
+                                    <span className="mt-1 block text-sm leading-snug text-gray-300">
+                                        Discover 35 historic places across the city and district.
+                                    </span>
+                                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#75db9a]">
+                                        View heritage sites <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                                    </span>
+                                </span>
+                            </Link>
+                            <p className="mt-2 px-3 text-xs text-gray-400">
+                                Photo by <a className="underline" href="https://commons.wikimedia.org/wiki/File:Gol_Gumbaz%2C_Bijapur_1.jpg">Rangan Datta Wiki</a>
+                                {' · '}<a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+                            </p>
                             </div>
                         </div>
 
