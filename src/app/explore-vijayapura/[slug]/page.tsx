@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getMonument, monuments } from '@/data/vijayapura';
 import { heritagePhotos } from '@/data/vijayapura-photos';
+import { heritageLocations } from '@/data/vijayapura-locations';
 
 type MonumentPageProps = {
   params: Promise<{ slug: string }>;
@@ -41,6 +42,11 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
   const { slug } = await params;
   const monument = getMonument(slug);
   if (!monument) notFound();
+
+  const location = heritageLocations[monument.id];
+  const mapQuery = encodeURIComponent(
+    location?.query ?? new URL(monument.mapUrl).searchParams.get('query') ?? monument.name,
+  );
   const photo = heritagePhotos[monument.id]?.detail;
 
   const index = monuments.findIndex((item) => item.slug === monument.slug);
@@ -51,17 +57,8 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
     <div className="min-h-[100dvh] bg-[#0b0d0c] text-[#f2f2ee]">
       <Header />
       <main>
-        <section className="relative min-h-[78dvh] overflow-hidden pt-20">
-          {photo && <Image
-            src={photo.path}
-            alt={monument.name}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />}
-          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(7,9,8,.98)_0%,rgba(7,9,8,.35)_62%,rgba(7,9,8,.48)_100%)]" />
-          <div className="relative mx-auto flex min-h-[70dvh] max-w-[1400px] items-end px-5 pb-14 sm:px-8 md:pb-20 lg:px-12">
+        <section className="relative pt-28">
+          <div className="mx-auto max-w-[1200px] px-5 pb-8 sm:px-8 lg:px-12">
             <div className="max-w-4xl">
               <Link
                 href="/explore-vijayapura"
@@ -70,9 +67,6 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 All places
               </Link>
-              <p className="mb-5 text-sm font-mono text-[#75db9a]">
-                Place {String(monument.id).padStart(2, '0')} of {monuments.length}
-              </p>
               <h1 className="text-4xl font-light leading-[1.02] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
                 {monument.name}
               </h1>
@@ -82,6 +76,20 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
             </div>
           </div>
         </section>
+        {photo && (
+          <figure className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white/5 sm:aspect-video">
+              <Image
+                src={photo.path}
+                alt={monument.name}
+                fill
+                priority
+                sizes="(max-width: 1200px) 100vw, 1104px"
+                className="object-contain"
+              />
+            </div>
+          </figure>
+        )}
 
         {(!photo || photo.author) && <p className="mx-auto max-w-[1200px] px-5 pt-4 text-xs text-white/65 sm:px-8 lg:px-12">
           {photo ? <>Photo by <a className="underline" href={photo.source}>{photo.author}</a> · <a className="underline" href={photo.license}>License</a></> : 'Detail photograph unavailable'}
@@ -89,12 +97,14 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
         <section className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-12 md:py-24 lg:px-12">
           <aside className="md:col-span-4">
             <div className="sticky top-28 rounded-2xl border border-white/10 bg-white/[0.035] p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/42">
-                {monument.dateLabel}
-              </p>
-              <p className="mt-3 text-xl leading-8 text-white">{monument.date}</p>
+              <iframe
+                title={`Map of ${monument.name}`}
+                src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`}
+                loading="lazy"
+                className="aspect-square w-full rounded-xl border-0"
+              />
               <a
-                href={monument.mapUrl}
+                href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#33c66d] px-5 text-sm font-bold text-[#07120b] transition hover:bg-[#56dc88] active:scale-[0.98]"
@@ -103,6 +113,14 @@ export default async function MonumentPage({ params }: MonumentPageProps) {
                 View on Google Maps
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>
+              {(location?.label || !location) && (
+                <p className="mt-3 text-sm text-white/70">
+                  {location?.label ?? 'Map search · exact pin unconfirmed'}
+                  {location?.listingUrl && (
+                    <> · <a href={location.listingUrl} className="underline">View named pin</a></>
+                  )}
+                </p>
+              )}
             </div>
           </aside>
 

@@ -366,7 +366,7 @@ export default function MusicPage() {
                                 <span className="min-w-0">
                                     <span className="block font-semibold text-white">Explore Vijayapura</span>
                                     <span className="mt-1 block text-sm leading-snug text-gray-300">
-                                        Discover 35 historic places across the city and district.
+                                        Discover historic places across the city and district.
                                     </span>
                                     <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#75db9a]">
                                         View heritage sites <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

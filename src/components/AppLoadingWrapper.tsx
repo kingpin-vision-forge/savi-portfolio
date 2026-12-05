@@ -10,7 +10,7 @@ export default function AppLoadingWrapper({ children }: { children: React.ReactN
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
     const [showContent, setShowContent] = useState(false);
-    const skipIntro = pathname === '/marketplace';
+    const skipIntro = pathname === '/marketplace' || pathname.startsWith('/explore-vijayapura');
 
     useEffect(() => {
         if (skipIntro) return;
@@ -32,16 +32,12 @@ export default function AppLoadingWrapper({ children }: { children: React.ReactN
         setTimeout(() => setShowContent(true), 100);
     };
 
-    if (skipIntro) {
-        return children;
-    }
-
-    if (isLoading) {
+    if (isLoading && !skipIntro) {
         return <LoadingScreen onComplete={handleLoadingComplete} />;
     }
 
     return (
-        <div className={`transition-opacity duration-700 ${showContent ? 'opacity-100' : 'opacity-0'}`}>
+        <div className={skipIntro ? undefined : `transition-opacity duration-700 ${showContent ? 'opacity-100' : 'opacity-0'}`}>
             {children}
         </div>
     );

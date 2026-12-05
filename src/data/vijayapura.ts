@@ -11,7 +11,7 @@ export type Monument = {
   image: string;
 };
 
-export const monuments: readonly Monument[] = [
+const monumentCatalog: readonly Monument[] = [
   {
     "id": 1,
     "slug": "shri-siddeshwar-temple",
@@ -433,6 +433,8 @@ export const monuments: readonly Monument[] = [
     "image": "/images/vijayapura/explore-vijayapura-hero.png"
   }
 ];
+
+export const monuments = monumentCatalog.filter(({ id }) => id !== 23);
 
 export function getMonument(slug: string) {
   return monuments.find((monument) => monument.slug === slug);
