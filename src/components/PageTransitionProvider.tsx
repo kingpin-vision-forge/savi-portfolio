@@ -16,6 +16,7 @@ export default function PageTransitionProvider({ children }: { children: ReactNo
 
       const href = link.getAttribute('href');
       if (!href) return;
+      if (href.startsWith('/explore-vijayapura') || window.location.pathname.startsWith('/explore-vijayapura')) return;
 
       // Skip hash links, external links, and special protocol links
       if (
@@ -54,6 +55,10 @@ export default function PageTransitionProvider({ children }: { children: ReactNo
     const el = wrapperRef.current;
     if (!el) return;
     el.style.transition = 'none';
+    if (pathname.startsWith('/explore-vijayapura')) {
+      el.style.opacity = '1';
+      return;
+    }
     el.style.opacity = '0';
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {

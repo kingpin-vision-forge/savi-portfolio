@@ -10,13 +10,13 @@ import { monuments } from '@/data/vijayapura';
 import { heritagePhotos } from '@/data/vijayapura-photos';
 
 export const metadata: Metadata = {
-  title: 'Explore Vijayapura | 35 Historic Places | SAVI Waters',
+  title: 'Explore Vijayapura | SAVI Waters',
   description:
-    'Discover 35 monuments, temples, palaces, waterways, and cultural landmarks across Vijayapura and its district.',
+    'Discover monuments, temples, palaces, waterways, and cultural landmarks across Vijayapura and its district.',
   alternates: { canonical: '/explore-vijayapura' },
   openGraph: {
     title: 'Explore Vijayapura',
-    description: '35 places. Centuries of history. One remarkable city.',
+    description: 'Explore historic places across Vijayapura and its district.',
     url: '/explore-vijayapura',
     images: ['/images/vijayapura/explore-vijayapura-hero.png'],
   },
@@ -35,7 +35,7 @@ export default function ExploreVijayapuraPage() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[66%_center]"
+            className="object-cover object-[76%_center] md:object-[66%_center]"
           />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,9,8,.94)_0%,rgba(7,9,8,.7)_42%,rgba(7,9,8,.12)_78%),linear-gradient(0deg,rgba(7,9,8,.9)_0%,transparent_42%)]" />
 
@@ -48,7 +48,7 @@ export default function ExploreVijayapuraPage() {
                 Explore Vijayapura
               </h1>
               <p className="mt-7 max-w-xl text-lg font-light leading-relaxed text-white/78 sm:text-xl">
-                35 places. Centuries of history. One remarkable city.
+                {monuments.length} places. Centuries of history. One remarkable city.
               </p>
               <Link
                 href="#places"
@@ -88,7 +88,7 @@ export default function ExploreVijayapuraPage() {
                         alt={monument.name}
                         fill
                         sizes="(max-width: 767px) 100vw, 58vw"
-                        className={`object-cover transition duration-700 group-hover:scale-[1.025] ${
+                        className={`object-contain md:object-cover transition duration-700 md:group-hover:scale-[1.025] ${
                           index % 3 === 0
                             ? 'object-left'
                             : index % 3 === 1
@@ -102,11 +102,6 @@ export default function ExploreVijayapuraPage() {
                     <div
                       className="md:col-span-5"
                     >
-                      <div className="mb-6 flex items-center justify-between gap-5 text-sm text-white/44">
-                        <span className="font-mono">{String(monument.id).padStart(2, '0')}</span>
-                        <span className="h-px flex-1 bg-white/12" />
-                        <span>{monument.date}</span>
-                      </div>
                       <h3 className="text-3xl font-light tracking-[-0.04em] text-white sm:text-4xl">
                         {monument.name}
                       </h3>
